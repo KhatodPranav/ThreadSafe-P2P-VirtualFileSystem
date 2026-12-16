@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ThreadSafe P2P VFS</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ================= LOGIN ================= -->
+
+    <section id="loginScreen" class="login-screen">
+
+        <div class="login-card">
+
+            <div class="login-logo">
+                🔐
+            </div>
+
+            <h1>ThreadSafe VFS</h1>
+
+            <p class="login-subtitle">
+                Secure Virtual File System
+            </p>
+
+            <form id="loginForm">
+
+                <div class="input-group">
+
+                    <label>Username</label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        placeholder="Enter username"
+                        required
+                    >
+
+                </div>
+
+                <div class="input-group">
+
+                    <label>Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter password"
+                        required
+                    >
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="primary-btn login-btn"
+                >
+                    Login
+                </button>
+
+            </form>
+
+            <div
+                id="loginMessage"
+                class="login-message"
+            ></div>
+
+            <div class="demo-credentials">
+
+                <p><strong>Demo Accounts</strong></p>
+
+                <p>
+                    ADMIN:
+                    <code>admin / admin123</code>
+                </p>
+
+                <p>
+                    EDITOR 1:
+                    <code>tanishq / tanishq123</code>
+                </p>
+
+                <p>
+                    EDITOR 2:
+                    <code>pranav / pranav123</code>
+                </p>
+
+                <p>
+                    VIEWER:
+                    <code>vaishnavi / vaishnavi123</code>
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= DASHBOARD ================= -->
+
+    <section
+        id="dashboard"
+        class="dashboard"
+        style="display:none;"
+    >
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <div class="sidebar-logo">
+
+                <div class="logo-icon">
+                    🔐
+                </div>
+
+                <div>
+
+                    <h2>ThreadSafe</h2>
+
+                    <span>
+                        P2P Virtual File System
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <nav class="sidebar-nav">
+
+                <button
+                    class="nav-item active"
+                    data-section="files"
+                >
+                    <span>📁</span>
+                    Files
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    data-section="activity"
+                >
+                    <span>📋</span>
+                    Activity
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    data-section="security"
+                >
+                    <span>🛡</span>
+                    Security
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    data-section="features"
+                >
+                    <span>⚙</span>
+                    System Features
+                </button>
+
+
+                <button
+                    class="nav-item admin-only-tab"
+                    id="adminMonitorTab"
+                    data-section="concurrency"
+                    style="display:none;"
+                >
+                    <span>⚡</span>
+                    Live Locks & Deadlock
+                </button>
+
+            </nav>
+
+
+            <div class="sidebar-bottom">
+
+                <div class="server-status">
+
+                    <span class="status-dot"></span>
+
+                    <span>
+                        Server Connected
+                    </span>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN -->
+
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+
+            <header class="topbar">
+
+                <div>
+
+                    <h1 id="pageTitle">
+                        File Explorer
+                    </h1>
+
+                    <p id="pageSubtitle">
+                        Manage files securely
+                    </p>
+
+                </div>
+
+
+                <div class="user-info">
+
+                    <div class="user-avatar">
+                        👤
+                    </div>
+
+                    <div class="user-details">
+
+                        <strong id="topUsername">
+                            User
+                        </strong>
+
+                        <span id="topRole">
+                            ROLE
+                        </span>
+
+                    </div>
+
+                    <button
+                        id="logoutBtn"
+                        class="logout-btn"
+                    >
+                        Logout
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- ================= FILE SECTION ================= -->
+
+            <section
+                id="filesSection"
+                class="content-section"
+            >
+
+                <div class="section-header">
+
+                    <div>
+
+                        <h2>Virtual File System</h2>
+
+                        <p>
+                            Thread-safe file management
+                            with RBAC protection.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STATS -->
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon">
+                            📁
+                        </div>
+
+                        <div>
+
+                            <span>
+                                Total Files
+                            </span>
+
+                            <strong id="totalFiles">
+                                0
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon">
+                            🔒
+                        </div>
+
+                        <div>
+
+                            <span>
+                                Your Role
+                            </span>
+
+                            <strong id="userRoleStat">
+                                -
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon">
+                            ⚡
+                        </div>
+
+                        <div>
+
+                            <span>
+                                Server
+                            </span>
+
+                            <strong>
+                                ONLINE
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TOOLBAR -->
+
+                <div class="file-toolbar">
+
+                    <div>
+
+                        <h3>
+                            Files
+                        </h3>
+
+                    </div>
+
+
+                    <button
+                        id="createBtn"
+                        class="primary-btn"
+                    >
+                        + New File
+                    </button>
+
+                </div>
+
+
+                <!-- FILE LIST -->
+
+                <div
+                    id="fileList"
+                    class="file-list"
+                >
+
+                    <div class="empty-state">
+
+                        <div>
+                            📂
+                        </div>
+
+                        <p>
+                            Loading files...
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= ACTIVITY ================= -->
+
+            <section
+                id="activitySection"
+                class="content-section"
+                style="display:none;"
+            >
+
+                <div class="section-header">
+
+                    <div>
+
+                        <h2>Activity Log</h2>
+
+                        <p>
+                            Recent operations performed
+                            through the system.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="activityList"
+                    class="activity-list"
+                >
+
+                    <div class="empty-state">
+
+                        <div>📋</div>
+
+                        <p>
+                            No activity yet.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= SECURITY ================= -->
+
+            <section
+                id="securitySection"
+                class="content-section"
+                style="display:none;"
+            >
+
+                <div class="section-header">
+
+                    <div>
+
+                        <h2>
+                            Security & RBAC
+                        </h2>
+
+                        <p>
+                            Authentication,
+                            authorization and security
+                            mechanisms.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="security-grid">
+
+                    <div class="security-card">
+
+                        <div class="security-card-icon">
+                            🔐
+                        </div>
+
+                        <h3>
+                            Authentication
+                        </h3>
+
+                        <p>
+                            SQLite-based user
+                            authentication with
+                            password hashing.
+                        </p>
+
+                        <span class="security-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+
+                    <div class="security-card">
+
+                        <div class="security-card-icon">
+                            🛡
+                        </div>
+
+                        <h3>
+                            Role-Based Access
+                        </h3>
+
+                        <p>
+                            ADMIN, EDITOR and VIEWER
+                            permissions are enforced.
+                        </p>
+
+                        <span class="security-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+
+                    <div class="security-card">
+
+                        <div class="security-card-icon">
+                            🚫
+                        </div>
+
+                        <h3>
+                            Path Protection
+                        </h3>
+
+                        <p>
+                            Path traversal attempts
+                            are rejected using safe
+                            path resolution.
+                        </p>
+
+                        <span class="security-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+
+                    <div class="security-card">
+
+                        <div class="security-card-icon">
+                            📜
+                        </div>
+
+                        <h3>
+                            Audit Logging
+                        </h3>
+
+                        <p>
+                            File operations and
+                            security events are logged.
+                        </p>
+
+                        <span class="security-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PERMISSIONS -->
+
+                <div class="permissions-panel">
+
+                    <h3>
+                        Role Permissions
+                    </h3>
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Role</th>
+                                <th>READ</th>
+                                <th>WRITE</th>
+                                <th>CREATE</th>
+                                <th>DELETE</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+
+                                <td>
+                                    <strong>ADMIN</strong>
+                                </td>
+
+                                <td>✓</td>
+                                <td>✓</td>
+                                <td>✓</td>
+                                <td>✓</td>
+
+                            </tr>
+
+
+                            <tr>
+
+                                <td>
+                                    <strong>EDITOR</strong>
+                                </td>
+
+                                <td>✓</td>
+                                <td>✓</td>
+                                <td>✓</td>
+                                <td>✕</td>
+
+                            </tr>
+
+
+                            <tr>
+
+                                <td>
+                                    <strong>VIEWER</strong>
+                                </td>
+
+                                <td>✓</td>
+                                <td>✕</td>
+                                <td>✕</td>
+                                <td>✕</td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= SYSTEM FEATURES ================= -->
+
+            <section
+                id="featuresSection"
+                class="content-section"
+                style="display:none;"
+            >
+
+                <div class="section-header">
+
+                    <div>
+
+                        <h2>
+                            System Features
+                        </h2>
+
+                        <p>
+                            Inspector view of the
+                            implemented OS, networking
+                            and security features.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="demo-note">
+
+                    <strong>
+                        🔎 Inspector Demo
+                    </strong>
+
+                    <p>
+                        This section provides a
+                        visual overview of the
+                        implemented project features.
+                        The actual operations are
+                        implemented in the backend,
+                        VFS, TCP server and test suite.
+                    </p>
+
+                </div>
+
+
+                <div class="feature-grid">
+
+
+                    <!-- AUTH -->
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+                            🔐
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Authentication
+                            </h3>
+
+                            <p>
+                                Username/password
+                                authentication using
+                                SQLite.
+                            </p>
+
+                        </div>
+
+                        <span class="feature-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+
+                    <!-- HASHING -->
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+                            🔑
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Password Hashing
+                            </h3>
+
+                            <p>
+                                PBKDF2-HMAC-SHA256
+                                with randomly generated
+                                salts.
+                            </p>
+
+                        </div>
+
+                        <span class="feature-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+
+                    <!-- RBAC -->
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+                            🛡
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Role-Based Access Control
+                            </h3>
+
+                            <p>
+                                ADMIN, EDITOR and VIEWER
+                                permissions.
+                            </p>
+
+                        </div>
+
+                        <span class="feature-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+
+                    <!-- VFS -->
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+                            📁
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Virtual File System
+                            </h3>
+
+                            <p>
+                                LIST, READ, CREATE,
+                                WRITE and DELETE
+                                operations.
+                            </p>
+
+                        </div>
+
+                        <span class="feature-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+
+                    <!-- THREAD SAFETY -->
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+                            🧵
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Thread Safety
+                            </h3>
+
+                            <p>
+                                Shared VFS operations
+                                protected using
+                                threading locks.
+                            </p>
+
+                        </div>
+
+                        <span class="feature-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+
+                    <!-- LOCK TIMEOUT -->
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+                            ⏱
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Lock Timeout
+                            </h3>
+
+                            <p>
+                                VFS lock acquisition
+                                uses a timeout to avoid
+                                indefinite blocking.
+                            </p>
+
+                        </div>
+
+                        <span class="feature-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+
+                    <!-- DEADLOCK -->
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+                            🔄
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Deadlock Prevention
+                            </h3>
+
+                            <p>
+                                Timeout-based locking
+                                prevents indefinite
+                                deadlock situations.
+                            </p>
+
+                        </div>
+
+                        <span class="feature-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+
+                    <!-- PATH -->
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+                            🚫
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Path Traversal Protection
+                            </h3>
+
+                            <p>
+                                Resolved paths are checked
+                                against the storage root.
+                            </p>
+
+                        </div>
+
+                        <span class="feature-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+
+                    <!-- LOGGING -->
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+                            📜
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Audit Logging
+                            </h3>
+
+                            <p>
+                                Authentication and VFS
+                                events are written to
+                                vfs.log.
+                            </p>
+
+                        </div>
+
+                        <span class="feature-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+
+                    <!-- TCP -->
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+                            🌐
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                TCP Networking
+                            </h3>
+
+                            <p>
+                                Client-server communication
+                                over TCP port 5000.
+                            </p>
+
+                        </div>
+
+                        <span class="feature-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+
+                    <!-- MULTI CLIENT -->
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+                            👥
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Multi-Client Concurrency
+                            </h3>
+
+                            <p>
+                                Server creates a separate
+                                thread for each connected
+                                client.
+                            </p>
+
+                        </div>
+
+                        <span class="feature-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+
+                    <!-- SHUTDOWN -->
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+                            📴
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Graceful Shutdown
+                            </h3>
+
+                            <p>
+                                Server socket and client
+                                connections are cleaned up
+                                safely.
+                            </p>
+
+                        </div>
+
+                        <span class="feature-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+
+                    <!-- API -->
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+                            ⚡
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Flask REST API
+                            </h3>
+
+                            <p>
+                                Browser frontend communicates
+                                with the backend through
+                                Flask API endpoints.
+                            </p>
+
+                        </div>
+
+                        <span class="feature-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+
+                    <!-- SESSION -->
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+                            🎫
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Session-Based API Security
+                            </h3>
+
+                            <p>
+                                API permissions use the
+                                authenticated server-side
+                                session role.
+                            </p>
+
+                        </div>
+
+                        <span class="feature-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+
+                    <!-- TESTING -->
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+                            🧪
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Automated Testing
+                            </h3>
+
+                            <p>
+                                Integration, concurrency,
+                                authentication, RBAC,
+                                logging and deadlock tests.
+                            </p>
+
+                        </div>
+
+                        <span class="feature-status">
+                            IMPLEMENTED
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= CONCURRENCY & DEADLOCK MONITOR ================= -->
+
+            <section
+                id="concurrencySection"
+                class="content-section"
+                style="display:none;"
+            >
+
+                <div class="section-header">
+
+                    <div>
+
+                        <h2>⚡ Concurrency & Deadlock Control Center</h2>
+
+                        <p>
+                            Admin Live Port: Monitor active locks held by Pranav & Tanishq, watch real-time collisions, and inspect Coffman deadlock prevention.
+                        </p>
+
+                    </div>
+
+                    <div class="live-indicator-wrap">
+
+                        <span class="live-dot pulse"></span>
+
+                        <span class="live-text">Live Sync (2s polling)</span>
+
+                        <button id="refreshMonitorBtn" class="action-btn small-btn">
+                            🔄 Refresh
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ACTIVE LOCKS PANEL -->
+
+                <div class="monitor-card">
+
+                    <div class="monitor-card-header">
+
+                        <div>
+
+                            <h3>🔒 Active File Locks (Mutual Exclusion Engine)</h3>
+
+                            <p class="card-caption">
+                                When Pranav or Tanishq edits a file, an exclusive write lock is claimed. Competing writes are rejected.
+                            </p>
+
+                        </div>
+
+                        <span id="activeLocksCountBadge" class="badge badge-success">
+                            0 Locks Active
+                        </span>
+
+                    </div>
+
+                    <div id="locksContainer" class="locks-table-wrap">
+
+                        <div class="empty-state">
+                            <div>🟢</div>
+                            <p>All virtual files are unlocked. File system is currently idle.</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- INTERACTIVE SIMULATION STUDIO -->
+
+                <div class="monitor-card">
+
+                    <div class="monitor-card-header">
+
+                        <div>
+
+                            <h3>🧪 Interactive Concurrency & Deadlock Demonstrator</h3>
+
+                            <p class="card-caption">
+                                Run one-click stress scenarios to test mutual exclusion collisions and circular wait deadlocks between Pranav and Tanishq.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="sim-grid">
+
+                        <!-- SIM 1: WRITE COLLISION -->
+
+                        <div class="sim-card">
+
+                            <div class="sim-badge badge-warning">
+                                Scenario 1: Mutual Exclusion
+                            </div>
+
+                            <h4>Concurrent Write Collision</h4>
+
+                            <p>
+                                Pranav and Tanishq attempt to write to <code>/documents/concurrent_demo.txt</code> at the exact same millisecond. Tests that mutual exclusion prevents race conditions.
+                            </p>
+
+                            <button id="btnRunCollision" class="primary-btn sim-btn">
+                                ▶️ Test Write Collision
+                            </button>
+
+                            <div id="collisionTrace" class="trace-output" style="display:none;"></div>
+
+                        </div>
+
+
+                        <!-- SIM 2: DEADLOCK & PREVENTION -->
+
+                        <div class="sim-card sim-card-deadlock">
+
+                            <div class="sim-badge badge-danger">
+                                Scenario 2: Coffman Deadlock
+                            </div>
+
+                            <h4>Circular Wait & Lock Timeout</h4>
+
+                            <p>
+                                Pranav locks Resource Alpha and requests Beta; Tanishq locks Resource Beta and requests Alpha. Tests that bounded timeouts break the circular cycle without freezing.
+                            </p>
+
+                            <button id="btnRunDeadlock" class="danger-btn sim-btn">
+                                ▶️ Test Deadlock Prevention
+                            </button>
+
+                            <div id="deadlockTrace" class="trace-output" style="display:none;"></div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- LIVE AUDIT FEED -->
+
+                <div class="monitor-card">
+
+                    <div class="monitor-card-header">
+
+                        <div>
+
+                            <h3>📋 Real-Time System-Wide Audit Log</h3>
+
+                            <p class="card-caption">
+                                Persistent trail of all actions, lock attempts, conflicts, and resolutions across all client nodes.
+                            </p>
+
+                        </div>
+
+                        <div class="audit-filters">
+
+                            <button class="filter-chip active" data-filter="all">All</button>
+
+                            <button class="filter-chip" data-filter="pranav">Pranav</button>
+
+                            <button class="filter-chip" data-filter="tanishq">Tanishq</button>
+
+                            <button class="filter-chip" data-filter="conflict">Conflicts & Deadlocks</button>
+
+                        </div>
+
+                    </div>
+
+
+                    <div id="adminAuditStream" class="audit-stream-wrap">
+
+                        <div class="empty-state">
+                            <div>📋</div>
+                            <p>Loading audit trail...</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </section>
+
+
+    <!-- ================= FILE MODAL ================= -->
+
+    <div
+        id="fileModal"
+        class="modal"
+        style="display:none;"
+    >
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h2 id="modalTitle">
+                    New File
+                </h2>
+
+                <button
+                    id="closeModal"
+                    class="modal-close"
+                >
+                    ×
+                </button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <div id="modalLockBanner" class="modal-lock-banner" style="display:none;"></div>
+
+                <label>
+                    File Name
+                </label>
+
+                <input
+                    type="text"
+                    id="fileName"
+                    placeholder="example.txt"
+                >
+
+
+                <label>
+                    File Content
+                </label>
+
+                <textarea
+                    id="fileContent"
+                    placeholder="Enter file content..."
+                ></textarea>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button
+                    id="cancelModal"
+                    class="secondary-btn"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    id="saveFileBtn"
+                    class="primary-btn"
+                >
+                    Save
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
